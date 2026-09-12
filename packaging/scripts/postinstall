@@ -1,0 +1,15 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+[[ "${3:-/}" == / ]] || exit 1
+DEST=/Library/Printers/BrotherHL1210W
+/usr/bin/codesign --verify --strict "$DEST/filter/rastertobrlaser"
+/usr/bin/cupstestppd -q "$DEST/Brother-HL-1210W.ppd"
+# The driver can be installed before the printer is connected. A queue setup
+# issue should not falsely report that installing the driver itself failed.
+if ! "$DEST/setup-printer.sh" --auto; then
+  echo 'Driver installed. To finish connecting the printer, run:'
+  echo "sudo $DEST/setup-printer.sh"
+fi
+exit 0

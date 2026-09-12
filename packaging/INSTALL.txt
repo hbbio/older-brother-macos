@@ -1,0 +1,87 @@
+Brother HL-1210W for Apple silicon — package @VERSION@
+
+REQUIREMENTS
+An Apple silicon Mac (M1 or newer), macOS 11 or later, and a USB-connected
+Brother HL-1210W. No Homebrew, Xcode, Linux, Rosetta, or internet connection
+is required on the destination Mac.
+
+This release targets macOS 11.0 and uses Apple's system printing libraries.
+Physical printing has been verified on macOS 26.6.2. Older macOS releases and
+every M-series model have not been tested separately. Future macOS releases
+must retain support for CUPS raster printer drivers.
+
+VERIFY THE DOWNLOAD
+Before opening the package, compare the output of this command with the
+SHA-256 published by the distributor through a trusted channel:
+
+  shasum -a 256 Brother-HL-1210W-@VERSION@-arm64.pkg
+
+If you downloaded all release files, you can also check their consistency:
+
+  shasum -a 256 -c SHA256SUMS.txt
+
+A matching checksum confirms the file matches the published checksum. It
+does not authenticate the publisher if both files came from an untrusted source.
+
+INSTALL
+1. Connect the printer via USB and switch it on. Finish existing print jobs.
+2. Double-click Brother-HL-1210W-@VERSION@-arm64.pkg.
+3. If macOS blocks it because the developer cannot be verified, open
+   System Settings > Privacy & Security, find this blocked package,
+   and choose Open Anyway. Confirm and enter your administrator password.
+   On macOS 11/12 the corresponding panel is System Preferences >
+   Security & Privacy > General. Follow the prompts for that release.
+4. Complete the Installer steps and select Brother HL-1210W when printing.
+
+The installer is deliberately unsigned and is not notarized by Apple. Only
+approve it after checking the download and trusting its source. No system-wide
+Gatekeeper or SIP change is necessary. Managed Macs may restrict this approval.
+The filter executable has a local ad-hoc signature for Apple silicon execution;
+that signature does not identify an Apple-verified developer.
+
+Apple's instructions:
+https://support.apple.com/102445
+
+CONNECTING THE PRINTER LATER
+Installing without a printer attached is supported. Afterwards, connect it
+and use Printers & Scanners > Add Printer > Select Software. Choose
+"Brother HL-1210W series, using Owl-Maintain/brlaser v6.2.8".
+
+Alternatively, create the queue with:
+
+  sudo /Library/Printers/BrotherHL1210W/setup-printer.sh
+
+If you already have a queue for the same USB printer, its settings are
+preserved. If it used a different driver, select the brlaser driver manually.
+Connect exactly one HL-1210W for automatic setup. When several are attached,
+add them individually in Printers & Scanners.
+
+PRINT SETTINGS
+Default: A4, 600 dpi, monochrome. HQ1200 and toner-save mode are available in
+the driver's print options. The HL-1210W has no automatic duplex hardware.
+The installer preserves the default printer and does not enable network sharing.
+
+REMOVE
+Finish or cancel print jobs using this driver, then run:
+
+  sudo /Library/Printers/BrotherHL1210W/uninstall.sh
+
+If you manually created additional queues with this driver, remove those
+queues in Printers & Scanners before uninstalling. The uninstaller refuses
+to remove a driver still used by additional queues.
+
+FILES, LICENSE AND SOURCE
+The driver, setup tool, uninstaller, instructions, GPL license, and matching
+source archive are installed in /Library/Printers/BrotherHL1210W/.
+A selectable driver description is also installed in
+/Library/Printers/PPDs/Contents/Resources/Brother-HL-1210W-brlaser.ppd.gz.
+The macOS package receipt identifier is local.printer.brother-hl1210w.
+
+This is an independent build using Owl-Maintain/brlaser 6.2.8, licensed under
+GPL-2.0-or-later. It is not an official Brother release. Source and rebuild
+instructions accompany the binary inside the package; the source archive is
+also provided separately for convenience. Keep the source and license with
+any redistribution. There is no warranty; see COPYING for the license terms.
+
+Upstream: https://github.com/Owl-Maintain/brlaser
+GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html

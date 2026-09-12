@@ -1,0 +1,32 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export LC_ALL=C
+[[ "${3:-/}" == / ]] || { echo 'Install on the running macOS startup disk.' >&2; exit 1; }
+[[ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null)" == 1 ]] || {
+  echo 'This driver requires an Apple silicon (M1 or newer) Mac.' >&2; exit 1;
+}
+OS_VERSION="$(/usr/bin/sw_vers -productVersion)"
+[[ "${OS_VERSION%%.*}" -ge 11 ]] || { echo 'macOS 11 or later is required.' >&2; exit 1; }
+for TOOL in /usr/libexec/cups/backend/usb /usr/libexec/cups/filter/cgpdftoraster /usr/sbin/lpadmin; do
+  [[ -x "$TOOL" ]] || { echo "Required macOS printing component is missing: $TOOL" >&2; exit 1; }
+done
+# Refuse symlinks in the paths this package will write to.
+for DIR in /Library /Library/Printers /Library/Printers/BrotherHL1210W \
+  /Library/Printers/BrotherHL1210W/filter /Library/Printers/PPDs \
+  /Library/Printers/PPDs/Contents /Library/Printers/PPDs/Contents/Resources; do
+  [[ ! -L "$DIR" ]] || { echo "Unexpected symbolic link: $DIR" >&2; exit 1; }
+done
+# Protect jobs using this filter, including queues added manually under other names.
+for PPD in /private/etc/cups/ppd/*.ppd; do
+  [[ -f "$PPD" ]] || continue
+  if /usr/bin/grep -Fq '/Library/Printers/BrotherHL1210W/filter/rastertobrlaser' "$PPD"; then
+    QUEUE="${PPD##*/}"
+    QUEUE="${QUEUE%.ppd}"
+    JOBS="$(/usr/bin/lpstat -W not-completed -o "$QUEUE")" || {
+      echo "Cannot check outstanding jobs for $QUEUE." >&2; exit 1;
+    }
+    [[ -z "$JOBS" ]] || { echo "Finish or cancel the jobs in $QUEUE before installing." >&2; exit 1; }
+  fi
+done

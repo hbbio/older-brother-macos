@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Brother HL-1210W for Apple silicon</title>
+  <welcome file="welcome.html" mime-type="text/html"/>
+  <conclusion file="conclusion.html" mime-type="text/html"/>
+  <options customize="never" require-scripts="true" hostArchitectures="arm64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <volume-check>
+    <allowed-os-versions><os-version min="11.0"/></allowed-os-versions>
+  </volume-check>
+  <choices-outline><line choice="driver"/></choices-outline>
+  <choice id="driver" title="Brother HL-1210W driver" description="Native USB printer driver, setup tools, and source code">
+    <pkg-ref id="local.printer.brother-hl1210w"/>
+  </choice>
+  <pkg-ref id="local.printer.brother-hl1210w" version="@VERSION@" onConclusion="none">driver.pkg</pkg-ref>
+</installer-gui-script>
